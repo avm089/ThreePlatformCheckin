@@ -22,9 +22,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      # GitHub-hosted Ubuntu runners already include Android command-line tools.
+      # Avoid setup-android's legacy "sdkmanager tools" install, which fails on current SDK repositories.
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
         working-directory: YangMaoLeiDa
         run: gradle --no-daemon assembleDebug
