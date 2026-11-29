@@ -11,8 +11,6 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.view.Gravity
-import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -47,10 +45,8 @@ class MainActivity : Activity() {
     }
 
     private fun resetForNewDayIfNeeded() {
-        val day = prefs.getString("day", "") ?: ""
-        if (day != today()) {
-            prefs.edit().putString("day", today()).putLong("earnings", 0).apply()
-            prefs.edit().remove("tasks").apply()
+        if ((prefs.getString("day", "") ?: "") != today()) {
+            prefs.edit().putString("day", today()).putLong("earnings", 0).remove("tasks").apply()
         }
     }
 
@@ -86,22 +82,20 @@ class MainActivity : Activity() {
     private fun saveEarnings() { prefs.edit().putLong("earnings", cents).apply() }
 
     private fun render() {
-        val bg = Color.rgb(13, 19, 32)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 28, 20, 20)
-            setBackgroundColor(bg)
+            setBackgroundColor(Color.rgb(13, 19, 32))
         }
         val scroller = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val heading = TextView(this).apply {
+        content.addView(TextView(this).apply {
             text = "快手任务助手"
             textSize = 27f
             setTextColor(Color.WHITE)
-        }
-        content.addView(heading)
+        })
         content.addView(TextView(this).apply {
-            text = "每日任务 · 进度提醒 · 奖励记录"
+            text = "每日任务 · 快手快捷入口 · 进度提醒 · 奖励记录"
             textSize = 14f
             setTextColor(Color.LTGRAY)
             setPadding(0, 6, 0, 18)
@@ -112,6 +106,7 @@ class MainActivity : Activity() {
         content.addView(earnings)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(list)
+        content.addView(actionButton("打开快手") { openKuaishou() })
         content.addView(actionButton("添加自定义任务") { addTask() })
         content.addView(actionButton("设置 1 小时后提醒") { scheduleReminder() })
         content.addView(actionButton("记录已核实到账奖励") { addEarnings() })
@@ -119,7 +114,12 @@ class MainActivity : Activity() {
             tasks.forEach { it.done = false }; saveTasks(); updateList()
         })
         content.addView(TextView(this).apply {
-            text = "\n说明：本应用不读取或控制快手内部页面，也不会自动点击、模拟观看或刷取奖励。任务状态由你确认；广告奖励必须以快手官方回调/账户实际到账为准。"
+            text = "\n使用方式：点击“打开快手”进入官方应用，自己完成平台允许的任务；返回本助手勾选已完成项目。每日首次打开助手时会自动重置当天清单。"
+            textSize = 12f
+            setTextColor(Color.rgb(155, 170, 192))
+        })
+        content.addView(TextView(this).apply {
+            text = "\n安全说明：本应用不会读取或控制快手内部页面，不会自动点击、模拟观看、刷播放量或伪造奖励。任务和奖励以快手官方记录为准。"
             textSize = 12f
             setTextColor(Color.rgb(155, 170, 192))
         })
@@ -133,6 +133,17 @@ class MainActivity : Activity() {
         text = label
         isAllCaps = false
         setOnClickListener { action() }
+    }
+
+    private fun openKuaishou() {
+        val launch = packageManager.getLaunchIntentForPackage("com.smile.gifmaker")
+        if (launch != null) {
+            startActivity(launch)
+        } else {
+            Toast.makeText(this, "未检测到快手，请先从官方应用商店安装", Toast.LENGTH_LONG).show()
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=com.smile.gifmaker"))) }
+            catch (_: Exception) { }
+        }
     }
 
     private fun updateList() {
