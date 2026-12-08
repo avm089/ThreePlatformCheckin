@@ -107,7 +107,10 @@ public class MainActivity extends Activity {
         if(question.isEmpty() || busy) return;
         String endpoint=baseUrl.getText().toString().trim();
         if(endpoint.isEmpty()) { toast("请先填写服务地址"); return; }
-        saveSettings();\n        final String requestKey=apiKey.getText().toString().trim();\n        final String requestModel=String.valueOf(model.getSelectedItem());\n        prompt.setText(""); addMessage("你",question,true);
+        saveSettings();
+        final String requestKey=apiKey.getText().toString().trim();
+        final String requestModel=String.valueOf(model.getSelectedItem());
+        prompt.setText(""); addMessage("你",question,true);
         try { history.put(new JSONObject().put("role","user").put("content",question)); }
         catch(Exception ignored) {}
         busy=true; send.setEnabled(false); send.setText("请求中…");
