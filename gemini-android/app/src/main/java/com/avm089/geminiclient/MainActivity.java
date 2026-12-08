@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         if(question.isEmpty() || busy) return;
         String endpoint=baseUrl.getText().toString().trim();
         if(endpoint.isEmpty()) { toast("请先填写服务地址"); return; }
-        saveSettings(); prompt.setText(""); addMessage("你",question,true);
+        saveSettings();\n        final String requestKey=apiKey.getText().toString().trim();\n        final String requestModel=String.valueOf(model.getSelectedItem());\n        prompt.setText(""); addMessage("你",question,true);
         try { history.put(new JSONObject().put("role","user").put("content",question)); }
         catch(Exception ignored) {}
         busy=true; send.setEnabled(false); send.setText("请求中…");
@@ -123,9 +123,9 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
                 c.setRequestMethod("POST"); c.setConnectTimeout(20000); c.setReadTimeout(180000);
                 c.setDoOutput(true); c.setRequestProperty("Content-Type","application/json");
-                String key=apiKey.getText().toString().trim(); if(!key.isEmpty()) c.setRequestProperty("Authorization","Bearer "+key);
+                if(!requestKey.isEmpty()) c.setRequestProperty("Authorization","Bearer "+requestKey);
                 JSONArray copy=new JSONArray(); for(int i=0;i<history.length();i++) copy.put(history.getJSONObject(i));
-                JSONObject payload=new JSONObject().put("model",String.valueOf(model.getSelectedItem()))
+                JSONObject payload=new JSONObject().put("model",requestModel)
                     .put("messages",copy).put("stream",true);
                 try(OutputStream os=c.getOutputStream()) { os.write(payload.toString().getBytes(StandardCharsets.UTF_8)); }
                 int status=c.getResponseCode();
