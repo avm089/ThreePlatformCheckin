@@ -1,0 +1,39 @@
+# U盘格式化助手（Android）
+
+Android 原生 Kotlin 工程，提供 USB OTG 外接存储检测、插拔自动刷新、多卷切换、容量展示、目录授权与安全操作指引。
+
+## 已实现
+
+- 监听外接存储挂载、卸载、弹出和移除事件并自动刷新。
+- 检测多个已挂载的可移动卷，并可切换查看。
+- 展示卷名称、挂载状态、系统提供的卷标识、路径、总容量和可用空间。
+- 使用 Android Storage Access Framework 选择目录并申请持久读写授权。
+- 应用重启后恢复仍然有效的目录授权。
+- 提供 FAT32、exFAT、NTFS 目标格式说明、系统存储设置入口和安全弹出指南。
+- 附带 GitHub Actions 工作流：推送代码或手动触发后构建 Debug APK，并上传为 workflow artifact。
+
+## 重要限制
+
+**当前版本不会执行格式化或文件系统转换。** Android 普通第三方应用没有跨厂商通用的 USB 外接卷格式化 API；SAF 目录读写授权也不等于分区/格式化权限。真正格式化需要设备厂商提供的系统特权接口、受控系统工具，或在电脑上操作。本应用不会通过删除文件模拟格式化，也不会显示虚假的成功结果。
+
+格式化会清空数据。执行前请备份，并确认目标设备，避免误操作手机内部存储。
+
+## 构建 APK
+
+在 Android Studio 打开本目录，安装 Android SDK 35、JDK 17 和兼容的 Android Gradle Plugin/Kotlin 插件后运行：
+
+```bash
+gradle assembleDebug
+```
+
+APK 输出位置：`app/build/outputs/apk/debug/app-debug.apk`
+
+也可在 GitHub Actions 页面手动运行 **Build Android APK**。成功后从该次运行的 Artifacts 下载 `usb-format-helper-debug-apk`。
+
+## 实机测试
+
+1. 在 Android 手机上开启 OTG，插入 FAT32/exFAT U盘。
+2. 验证插入后自动显示已挂载，拔出后状态恢复。
+3. 同时连接多个可移动卷时，验证下拉列表切换。
+4. 选择 U盘目录，退出并重开应用，验证有效授权恢复。
+5. 不要在含有未备份数据的 U盘上测试第三方格式化程序。
