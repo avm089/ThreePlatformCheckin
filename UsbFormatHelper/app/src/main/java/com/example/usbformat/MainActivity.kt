@@ -118,14 +118,14 @@ class MainActivity : Activity() {
             setTextColor(0xFF9AA9BD.toInt())
             setPadding(0, dp(12), 0, dp(4))
         }
-        val formatTitle = label("目标文件系统（仅供选择和查看）")
+        val formatTitle = label("目标文件系统（兼容性预览，暂不执行写入）")
         formatSpinner = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
                 listOf("exFAT — 支持大于 4GB 的单文件", "FAT32 — 兼容性广，单文件上限约 4GB", "NTFS — Windows 常用格式"))
         }
         val openButton = makeButton("选择 U 盘目录 / 授权访问") { openUsbPicker() }
         val refreshButton = makeButton("立即重新检测") { refreshVolumes() }
-        val formatButton = makeButton("格式化与格式转换说明") { showFormatNotice() }
+        val formatButton = makeButton("格式化能力与安全限制") { showFormatNotice() }
         val settingsButton = makeButton("打开系统存储设置") { openStorageSettings() }
         val ejectButton = makeButton("安全弹出指南") { showEjectNotice() }
         val foot = TextView(this).apply {
@@ -253,8 +253,8 @@ class MainActivity : Activity() {
     private fun showFormatNotice() {
         val choice = formatSpinner.selectedItem?.toString() ?: "未选择"
         AlertDialog.Builder(this)
-            .setTitle("格式转换权限说明")
-            .setMessage("选择的目标格式：$choice\n\n当前版本不会执行格式化。Android 普通第三方 APK 没有跨厂商通用的外接 U 盘格式化 API；目录读写授权不能重建分区或文件系统。\n\n要真正转换格式：先备份全部数据，再使用电脑磁盘管理工具，或使用设备厂商提供的系统格式化功能。转换后重新插入手机即可重新检测。")
+            .setTitle("当前版本尚不能格式化")
+            .setMessage("目标格式：$choice\n\n当前版本只识别 USB 设备并读取系统已挂载卷的信息，不会写入 U 盘。Android 普通第三方 APK 没有公开、通用的外接 USB 块设备格式化接口。USB Host 描述符可见，也不代表应用拥有独占块设备访问权。\n\n要在手机上真正格式化，必须由手机厂商提供系统特权格式化服务，或设备系统明确开放可用的卸载与块设备接口。仅靠 SAF 目录授权不能创建分区或文件系统。请勿在未备份时尝试第三方底层工具。")
             .setNegativeButton("返回", null)
             .setPositiveButton("我已了解", null)
             .show()
