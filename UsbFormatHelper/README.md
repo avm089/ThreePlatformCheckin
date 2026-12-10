@@ -43,3 +43,25 @@ Android 的公开 USB Host API 可以枚举 USB 设备并读取接口描述符�
 3. 同时连接多个可移动卷时，验证下拉列表切换。
 4. 选择 U盘目录，退出并重开应用，验证有效授权恢复。
 5. 不要在含有未备份数据的 U盘上测试第三方格式化程序。
+
+
+## 下一阶段：真正的无 Root OTG 格式化引擎（开发依据）
+
+已确认：无 Root 并不意味着绝对不能格式化 USB U 盘。Android USB Host API 允许应用在用户授权后打开 USB 设备、申请接口并通过 bulk endpoint 传输数据；用户态 USB Mass Storage Bulk-Only Transport（BOT）驱动可以发送 SCSI 命令并访问设备逻辑块。Android 官方接口说明见：
+- https://developer.android.com/develop/connectivity/usb/host
+- https://developer.android.com/reference/android/hardware/usb/UsbDeviceConnection
+
+可复用的开源技术参考：
+- QuickUSB（MIT）：https://github.com/Yebohan1/QuickUSB 。项目说明其实现了无 Root USB BOT/SCSI、MBR/GPT、FAT32 和 exFAT 格式化；其 NTFS 支持仅标为实验性基础结构，不能视为生产级 NTFS 格式化。
+- OTGMaster（GPL-3.0-or-later）：https://github.com/moylali/OTGMaster 。包含 libexfat 和 libntfs-3g 相关组件，可作为 NTFS/exFAT native formatter 的研究参考；移植时必须遵守 GPL 及各组件许可证，并验证底层块设备接口是否能适配 USB BOT。
+
+### 必须分阶段实现与验收
+
+1. USB BOT 传输层：用户授权、接口和端点匹配、CBW/CSW、SCSI TEST UNIT READY、READ CAPACITY、READ(10/16)、WRITE(10/16)、错误恢复与安全卸载。
+2. 只读设备验证：读取容量、逻辑扇区大小、MBR/GPT 和分区边界；必须拒绝手机内部存储、复合设备不匹配接口和无法唯一确认的目标。
+3. FAT32 格式化：分区表写入、BPB/FSInfo/FAT 初始化、根目录初始化、缓存刷新和重新读取验证。
+4. exFAT 格式化：主/备引导区、校验和、FAT、Allocation Bitmap、Up-case Table、根目录和卷标；不能使用缺少关键元数据的简化实现。
+5. NTFS 格式化：使用经验证的 NTFS formatter（例如评估 libntfs-3g mkntfs），创建完整引导扇区、MFT/MFTMirr、$Bitmap、$LogFile、$Volume、$AttrDef、$UpCase、根目录等必要元数据，并在 Windows/Linux 兼容性测试后才开放。
+6. 真实介质验收：至少覆盖不同 USB 控制器、512/4096 逻辑扇区、不同容量；格式化后重新枚举并由独立实现验证，断电/拔出失败路径也必须测试。
+
+**当前项目尚未实现以上写入引擎。** 现有 USB Host 检测是只读描述符枚举；不得把它称为格式化能力。任何写入引擎未通过真实 U 盘测试前，格式化操作必须保持禁用。格式化是破坏性操作，必须备份并要求用户确认准确的设备型号、容量和唯一设备标识。
