@@ -65,3 +65,20 @@ Android 的公开 USB Host API 可以枚举 USB 设备并读取接口描述符�
 6. 真实介质验收：至少覆盖不同 USB 控制器、512/4096 逻辑扇区、不同容量；格式化后重新枚举并由独立实现验证，断电/拔出失败路径也必须测试。
 
 **当前项目尚未实现以上写入引擎。** 现有 USB Host 检测是只读描述符枚举；不得把它称为格式化能力。任何写入引擎未通过真实 U 盘测试前，格式化操作必须保持禁用。格式化是破坏性操作，必须备份并要求用户确认准确的设备型号、容量和唯一设备标识。
+
+
+## 已固定的无 Root 三格式引擎参考源码
+
+本分支已添加 Git submodule：`UsbFormatHelper/vendor/OTGMaster`，固定到上游提交 `aa414f7dafe433aa7119bd0e97c21689686ddab8`。
+
+上游项目： https://github.com/moylali/OTGMaster
+
+该项目 README 声明通过 Android USB Host + 用户态 USB Mass Storage 读取/写入原始扇区，无需 Root，并支持 FAT32、exFAT、NTFS 分区格式化。其 NTFS/exFAT 引擎使用 GPL-2.0-or-later 组件，项目整体为 GPL-3.0-or-later。集成、分发或合并 APK 前必须遵守 GPL 许可要求，保留版权/许可证、提供对应源代码和修改内容；不得把上游代码当作本项目原创或以闭源方式重新分发。
+
+克隆本仓库后执行：
+```bash
+git submodule update --init --recursive
+```
+
+**重要：固定上游源码不等于已经集成进当前 APK。** 当前 Android app 仍是原有检测 UI；尚未完成 OTGMaster 模块的 Gradle/NDK 构建接入、权限/设备选择 UI 适配、文件系统引擎调用、安全格式化确认和真机测试。当前版本仍不得宣称能格式化 U 盘。尤其需要先审查上游实现、许可证和设备兼容性，再启用任何破坏性写入功能。
+
