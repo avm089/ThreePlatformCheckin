@@ -38,7 +38,7 @@ jobs:
           path: UsbFormatHelper/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-  build-otgmaster-reference:
+  build-otgmaster-apksigner:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout including pinned OTGMaster source
@@ -50,12 +50,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build OTGMaster upstream APK (standalone reference build)
+      - name: Build OTGMaster APK
         working-directory: UsbFormatHelper/vendor/OTGMaster
         run: ./gradlew --no-daemon :app:assembleDebug
-      - name: Upload OTGMaster reference APK
+      - name: Align and sign with Android apksigner
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find UsbFormatHelper/vendor/OTGMaster/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          BUILD_TOOLS="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/zipalign"
+          mkdir -p dist
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$APK" dist/otgmaster-aligned.apk
+          keytool -genkeypair -noprompt -keystore otgmaster-ci.keystore -storepass android -keypass android -alias otgmaster-ci -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=OTGMaster CI,O=Local Build,C=US"
+          "$BUILD_TOOLS/apksigner" sign --ks otgmaster-ci.keystore --ks-key-alias otgmaster-ci --ks-pass pass:android --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out dist/OTGMaster-apksigner.apk dist/otgmaster-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs dist/OTGMaster-apksigner.apk
+          "$BUILD_TOOLS/aapt" dump badging dist/OTGMaster-apksigner.apk | head -n 5
+      - name: Upload apksigner APK
         uses: actions/upload-artifact@v4
         with:
-          name: otgmaster-standalone-reference-apk
-          path: UsbFormatHelper/vendor/OTGMaster/app/build/outputs/apk/debug/*.apk
+          name: otgmaster-apksigner-apk
+          path: dist/OTGMaster-apksigner.apk
           if-no-files-found: error
