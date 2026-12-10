@@ -82,3 +82,14 @@ git submodule update --init --recursive
 
 **重要：固定上游源码不等于已经集成进当前 APK。** 当前 Android app 仍是原有检测 UI；尚未完成 OTGMaster 模块的 Gradle/NDK 构建接入、权限/设备选择 UI 适配、文件系统引擎调用、安全格式化确认和真机测试。当前版本仍不得宣称能格式化 U 盘。尤其需要先审查上游实现、许可证和设备兼容性，再启用任何破坏性写入功能。
 
+
+
+## OTGMaster 三格式格式化能力核对（重要更新）
+
+已核对上游当前 README：OTGMaster 明确列出可格式化分区为 FAT32、exFAT、ext4、NTFS；它通过 Android USB Host 权限和用户态 USB Mass Storage adapter 读取/写入原始扇区，不需要 Root。它的格式化流程要求用户输入 `ERASE`，默认覆盖分区全部扇区，也提供 Quick 模式只写文件系统结构。详见 https://github.com/moylali/OTGMaster 。
+
+本仓库现已将 OTGMaster 固定为 Git 子模块，并新增 CI 独立构建任务，分别构建：
+- 当前 UsbFormatHelper APK（设备检测工具）
+- OTGMaster 上游独立参考 APK（具备上游所声明的格式化功能）
+
+**这两个 APK 目前是分开构建，不是已经合并成一个 APK。** OTGMaster 的格式化能力不应误写成当前 UsbFormatHelper 已有能力。先让 CI 成功构建独立上游 APK，并在手机 + 测试 U 盘上验证 FAT32、exFAT、NTFS，再评估将上游模块并入单一应用。分发时遵守 OTGMaster 的 GPL-3.0-or-later 和各原生组件许可证。
