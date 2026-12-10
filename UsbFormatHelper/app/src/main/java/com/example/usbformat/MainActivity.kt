@@ -245,7 +245,7 @@ class MainActivity : Activity() {
                 append("可用空间：${formatBytes(free)}\n")
             } else append("容量：系统未提供\n")
             append("文件系统：系统未向普通应用提供可靠的通用查询接口\n")
-            append("说明：目录授权用于文件访问，不代表获得分区或格式化权限。")
+            append("说明：目录授权用于文件访问，不代表获得分区或格式化权限。\\n\\n")\n            append(UsbHostInspector.describe(this@MainActivity))
         }
     }
 
