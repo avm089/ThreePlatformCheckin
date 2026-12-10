@@ -52,8 +52,8 @@ Android 的公开 USB Host API 可以枚举 USB 设备并读取接口描述符�
 - https://developer.android.com/reference/android/hardware/usb/UsbDeviceConnection
 
 可复用的开源技术参考：
-- QuickUSB（MIT）：https://github.com/Yebohan1/QuickUSB 。项目说明其实现了无 Root USB BOT/SCSI、MBR/GPT、FAT32 和 exFAT 格式化；其 NTFS 支持仅标为实验性基础结构，不能视为生产级 NTFS 格式化。
-- OTGMaster（GPL-3.0-or-later）：https://github.com/moylali/OTGMaster 。包含 libexfat 和 libntfs-3g 相关组件，可作为 NTFS/exFAT native formatter 的研究参考；移植时必须遵守 GPL 及各组件许可证，并验证底层块设备接口是否能适配 USB BOT。
+- QuickUSB（MIT）：https://github.com/Yebohan1/QuickUSB 。可作为 USB BOT/SCSI 用户态通信的参考，不作为本项目三格式引擎的唯一来源。
+- OTGMaster（GPL-3.0-or-later）：https://github.com/moylali/OTGMaster 。上游 README 明确列出 FAT32、exFAT、NTFS 分区格式化，并说明通过 Android USB Host + 用户态 USB Mass Storage adapter 读写原始扇区，无需 Root；源码包含 libexfat 和 libntfs-3g。移植/分发必须遵守 GPL 及各组件许可证。
 
 ### 必须分阶段实现与验收
 
