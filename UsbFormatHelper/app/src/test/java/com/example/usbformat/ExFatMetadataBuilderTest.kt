@@ -20,9 +20,13 @@ class ExFatMetadataBuilderTest {
 
         assertEquals((layout.clusterCount + 7L) / 8L, metadata.allocationBitmap.size.toLong())
         assertTrue(metadata.allocationBitmap[0].toInt() and 0x07 == 0x07)
-        assertEquals(65536 * 2, metadata.upCaseTable.size)
-        assertEquals('A'.code.toLong(), readUInt16(metadata.upCaseTable, 'a'.code * 2))
-        assertEquals('A'.code.toLong(), readUInt16(metadata.upCaseTable, 'A'.code * 2))
+        assertTrue(metadata.upCaseTable.size < 65536 * 2)
+        val decoded = decodeUpCase(metadata.upCaseTable)
+        assertEquals(65536, decoded.size)
+        assertEquals('A'.code, decoded['a'.code])
+        assertEquals('A'.code, decoded['A'.code])
+        assertEquals(0xFFFF, decoded[0xFFFF])
+        assertEquals(metadata.upCaseChecksum, rotateAddChecksum(metadata.upCaseTable))
 
         assertEquals(0x81, metadata.rootDirectoryCluster[0].toInt() and 0xFF)
         assertEquals(0x82, metadata.rootDirectoryCluster[32].toInt() and 0xFF)
@@ -36,6 +40,37 @@ class ExFatMetadataBuilderTest {
     fun rejectsEmptyVolumeLabel() {
         val layout = ExFatLayoutPlanner.plan(8L * 1024L * 1024L * 1024L, 512)
         ExFatMetadataBuilder.build(layout, "")
+    }
+
+    private fun decodeUpCase(encoded: ByteArray): IntArray {
+        val result = IntArray(65536)
+        var input = 0
+        var output = 0
+        while (input < encoded.size) {
+            val value = readUInt16(encoded, input).toInt()
+            input += 2
+            if (value == 0xFFFF) {
+                val count = readUInt16(encoded, input).toInt()
+                input += 2
+                repeat(count) {
+                    result[output] = output
+                    output++
+                }
+            } else {
+                result[output++] = value
+            }
+        }
+        assertEquals(65536, output)
+        return result
+    }
+
+    private fun rotateAddChecksum(bytes: ByteArray): Long {
+        var sum = 0L
+        for (byte in bytes) {
+            sum = ((sum ushr 1) or (sum shl 31)) and 0xFFFFFFFFL
+            sum = (sum + (byte.toLong() and 0xFFL)) and 0xFFFFFFFFL
+        }
+        return sum
     }
 
     private fun readUInt16(data: ByteArray, offset: Int): Long =
