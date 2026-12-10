@@ -1,5 +1,6 @@
-import java.io.ByteArrayOutputStream
 package com.example.usbformat
+
+import java.io.ByteArrayOutputStream
 
 /**
  * Builds the minimum exFAT allocation metadata in memory.
