@@ -1,4 +1,4 @@
-name: Build USB Format Helper APK
+name: Build USB Format Helper and OTGMaster
 
 on:
   push:
@@ -16,28 +16,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-helper:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: UsbFormatHelper
     steps:
-      - name: Checkout
+      - name: Checkout including pinned OTGMaster source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Build debug APK
+      - name: Build helper APK
+        working-directory: UsbFormatHelper
         run: gradle --no-daemon assembleDebug
-      - name: Upload APK artifact
+      - name: Upload helper APK
         uses: actions/upload-artifact@v4
         with:
           name: usb-format-helper-debug-apk
           path: UsbFormatHelper/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  build-otgmaster-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout including pinned OTGMaster source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build OTGMaster upstream APK (standalone reference build)
+        working-directory: UsbFormatHelper/vendor/OTGMaster
+        run: ./gradlew --no-daemon :app:assembleDebug
+      - name: Upload OTGMaster reference APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: otgmaster-standalone-reference-apk
+          path: UsbFormatHelper/vendor/OTGMaster/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
