@@ -1,0 +1,3 @@
+[submodule "UsbFormatHelper/vendor/OTGMaster"]
+	path = UsbFormatHelper/vendor/OTGMaster
+	url = https://github.com/moylali/OTGMaster.git
