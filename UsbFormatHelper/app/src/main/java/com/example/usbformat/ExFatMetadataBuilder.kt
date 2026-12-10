@@ -44,7 +44,8 @@ object ExFatMetadataBuilder {
         val bitmapClusters = ceilDiv(bitmapLengthLong, layout.clusterSizeBytes)
         val bitmapFirst = 3L
         val upcaseFirst = Math.addExact(bitmapFirst, bitmapClusters)
-        val upcaseLength = UPCASE_ENTRIES.toLong() * 2L
+        val upcase = buildUpCaseTable()
+        val upcaseLength = upcase.size.toLong()
         val upcaseClusters = ceilDiv(upcaseLength, layout.clusterSizeBytes)
         require(upcaseClusters == 1L) { "当前版本要求 up-case 表占用一个簇" }
         val lastAllocated = Math.addExact(upcaseFirst, upcaseClusters - 1L)
@@ -60,7 +61,6 @@ object ExFatMetadataBuilder {
             bitmap[byteIndex] = (bitmap[byteIndex].toInt() or (1 shl (bit.toInt() and 7))).toByte()
         }
 
-        val upcase = buildUpCaseTable()
         val upcaseChecksum = rotateAddChecksum(upcase)
 
         val root = ByteArray(layout.clusterSizeBytes.toInt())
@@ -92,13 +92,41 @@ object ExFatMetadataBuilder {
         )
     }
 
+    /**
+     * exFAT compresses runs of unchanged Unicode code units as 0xFFFF/count.
+     * 0xFFFF is a marker, so it must never appear as a literal table value.
+     */
     private fun buildUpCaseTable(): ByteArray {
-        val bytes = ByteArray(UPCASE_ENTRIES * 2)
-        for (codeUnit in 0 until UPCASE_ENTRIES) {
+        val output = ByteArrayOutputStream()
+        var codeUnit = 0
+        while (codeUnit < UPCASE_ENTRIES) {
             val upper = Character.toUpperCase(codeUnit.toChar()).code
-            putShort(bytes, codeUnit * 2, upper)
+            if (upper != codeUnit) {
+                writeU16(output, upper)
+                codeUnit++
+                continue
+            }
+
+            val runStart = codeUnit
+            while (codeUnit < UPCASE_ENTRIES &&
+                Character.toUpperCase(codeUnit.toChar()).code == codeUnit &&
+                codeUnit - runStart < 0xFFFF) {
+                codeUnit++
+            }
+            val runLength = codeUnit - runStart
+            if (runLength >= 2 || runStart == 0xFFFF) {
+                writeU16(output, 0xFFFF)
+                writeU16(output, runLength)
+            } else {
+                writeU16(output, runStart)
+            }
         }
-        return bytes
+        return output.toByteArray()
+    }
+
+    private fun writeU16(output: ByteArrayOutputStream, value: Int) {
+        output.write(value and 0xFF)
+        output.write((value ushr 8) and 0xFF)
     }
 
     private fun writeBitmapEntry(root: ByteArray, offset: Int, firstCluster: Long, length: Long) {
