@@ -11,6 +11,7 @@ class ExFatLayoutPlannerTest {
         assertEquals(512, layout.logicalSectorSize)
         assertEquals(256, layout.sectorsPerCluster)
         assertEquals(24L, layout.fatOffset)
+        assertEquals((32L * 1024L * 1024L * 1024L) / 512L - 2048L - 33L, layout.volumeSectorCount)
         assertTrue(layout.clusterHeapOffset % layout.sectorsPerCluster == 0L)
         assertTrue(layout.fatLength * 512L >= (layout.clusterCount + 2L) * 4L)
     }

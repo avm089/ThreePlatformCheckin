@@ -24,6 +24,7 @@ data class ExFatLayout(
 object ExFatLayoutPlanner {
     private const val MIB = 1024L * 1024L
     private const val FAT_OFFSET_SECTORS = 24L
+    private const val GPT_ENTRY_ARRAY_BYTES = 128L * 128L
     private const val FAT_ENTRY_BYTES = 4L
     private const val RESERVED_CLUSTERS = 2L
     private const val MAX_CLUSTER_COUNT = 0xFFFFFFF5L
@@ -49,7 +50,9 @@ object ExFatLayoutPlanner {
             "设备容量太小，无法建立安全的 exFAT 分区"
         }
 
-        val volumeSectors = totalDeviceSectors - partitionStart
+        val gptEntrySectors = ceilDiv(GPT_ENTRY_ARRAY_BYTES, sectorSize.toLong())
+        // Keep the backup GPT entry array and header at the physical end of disk.
+        val volumeSectors = totalDeviceSectors - partitionStart - gptEntrySectors - 1L
         // 128 KiB clusters are widely supported and avoid excessive FAT size.
         val clusterBytes = 128L * 1024L
         val sectorsPerCluster = (clusterBytes / sectorSize).toInt()
