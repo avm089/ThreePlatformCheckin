@@ -16,6 +16,11 @@ class GptPartitionTableBuilderTest {
         assertEquals(0x55, image.protectiveMbr[510].toInt() and 255)
         assertEquals(0xAA, image.protectiveMbr[511].toInt() and 255)
         assertEquals(0xEE, image.protectiveMbr[450].toInt() and 255)
+        // GPT GUID's first three fields are stored little-endian.
+        assertEquals(0xA2, image.primaryEntries[0].toInt() and 255)
+        assertEquals(0xA0, image.primaryEntries[1].toInt() and 255)
+        assertEquals(0xD0, image.primaryEntries[2].toInt() and 255)
+        assertEquals(0xEB, image.primaryEntries[3].toInt() and 255)
         assertEquals("EFI PART", String(image.primaryHeader, 0, 8, Charsets.US_ASCII))
         assertEquals("EFI PART", String(image.backupHeader, 0, 8, Charsets.US_ASCII))
         assertEquals(image.primaryEntries.toList(), image.backupEntries.toList())

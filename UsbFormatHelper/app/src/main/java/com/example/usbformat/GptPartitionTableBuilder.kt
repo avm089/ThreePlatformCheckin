@@ -97,7 +97,7 @@ object GptPartitionTableBuilder {
         putU16(dst, off + 4, ((most ushr 16) and 0xFFFF).toInt())
         putU16(dst, off + 6, (most and 0xFFFF).toInt())
         for (i in 0..7) dst[off + 8 + i] = (least ushr (56 - i * 8)).toByte()
-        reverse(dst, off, 4); reverse(dst, off + 4, 2); reverse(dst, off + 6, 2)
+        // putU32/putU16 already emitted the first three GUID fields little-endian.
     }
 
     private fun reverse(a: ByteArray, off: Int, n: Int) {
