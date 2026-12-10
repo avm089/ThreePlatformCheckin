@@ -223,7 +223,7 @@ class MainActivity : Activity() {
 
         if (mountedVolumes.isEmpty()) {
             status.text = "● 未检测到已挂载的 U 盘"
-            details.text = "请通过 USB OTG 转接头连接 U 盘。插入、拔出或卸载时，本工具会自动刷新。\n\n如果已插入仍未显示，请检查手机 OTG 开关、转接头和 U 盘供电。"
+            details.text = "请通过 USB OTG 转接头连接 U 盘。插入、拔出或卸载时，本工具会自动刷新。\\n\\n如果已插入仍未显示，请检查手机 OTG 开关、转接头和 U 盘供电。\\n\\n" + UsbHostInspector.describe(this)
             return
         }
         renderSelectedVolume()
@@ -245,7 +245,8 @@ class MainActivity : Activity() {
                 append("可用空间：${formatBytes(free)}\n")
             } else append("容量：系统未提供\n")
             append("文件系统：系统未向普通应用提供可靠的通用查询接口\n")
-            append("说明：目录授权用于文件访问，不代表获得分区或格式化权限。\\n\\n")\n            append(UsbHostInspector.describe(this@MainActivity))
+            append("说明：目录授权用于文件访问，不代表获得分区或格式化权限。\\n\\n")
+            append(UsbHostInspector.describe(this@MainActivity))
         }
     }
 
